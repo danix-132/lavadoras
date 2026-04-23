@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control de Rentas de Lavadoras</title>
+  <style>
+    :root { 
+      color-scheme: light; 
+      --bg: #FFFFFF; 
+      --text: #1A3A5A; 
+      --card: #FFFFFF; 
+      --border: #d0d4d9; 
+      --input-bg: #FFFFFF; 
+      --input-border: #c7c7c7; 
+      --placeholder: #707B7C; 
+      --table-header: #E3F2FD; 
+      --table-border: #d5d9e2; 
+      --badge-bg: #E3F2FD; 
+      --badge-border: #d5d9e2; 
+      --primary: #FF7E39; 
+      --primary-hover: #E66A2B; 
+      --focus: rgba(255, 126, 57, 0.35); 
+      --badge-ok-bg: #e8f5e9; 
+      --badge-ok-border: #c8e6c9; 
+      --badge-ok-text: #1b5e20; 
+      --badge-warning-bg: #fff3cd; 
+      --badge-warning-border: #ffeeba; 
+      --badge-warning-text: #664d03; 
+      --badge-danger-bg: #fdecea; 
+      --badge-danger-border: #fac3b9; 
+      --badge-danger-text: #b02a37; 
+      --badge-info-bg: #E3F2FD; 
+      --badge-info-border: #c7defc; 
+      --badge-info-text: #1A3A5A; 
+    }
+    .theme-dark { 
+      color-scheme: dark; 
+      --bg: #0f1216; 
+      --text: #e6eaf0; 
+      --card: #141820; 
+      --border: #2a2f38; 
+      --input-bg: #0f1216; 
+      --input-border: #3a404b; 
+      --placeholder: #a6adbb; 
+      --table-header: #1A3A5A; 
+      --table-border: #2a2f38; 
+      --badge-bg: #1A3A5A; 
+      --badge-border: #2a2f38; 
+      --primary: #FF7E39; 
+      --primary-hover: #E66A2B; 
+      --focus: rgba(255, 126, 57, 0.45); 
+      --badge-ok-bg: #16351a; 
+      --badge-ok-border: #1f4b24; 
+      --badge-ok-text: #a4d4a7; 
+      --badge-warning-bg: #3a2f12; 
+      --badge-warning-border: #5c4a1f; 
+      --badge-warning-text: #f5d68a; 
+      --badge-danger-bg: #3a1f1f; 
+      --badge-danger-border: #5c2f2f; 
+      --badge-danger-text: #f1a6a6; 
+      --badge-info-bg: #11243e; 
+      --badge-info-border: #1f3c66; 
+      --badge-info-text: #8fb7ff; 
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 24px; background: var(--bg); color: var(--text); line-height: 1.5; }
+    h1 { margin: 0 0 20px; font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+    h2 { color: var(--text); font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: var(--card); }
+    label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--text); }
+    input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); }
+    input::placeholder { color: var(--placeholder); }
+    input[type="date"] { padding: 9px; }
+    button { cursor: pointer; width: 100%; padding: 10px; border-radius: 8px; border: none; background: var(--primary); color: #ffffff; }
+    button:hover { background: var(--primary-hover); }
+    input:focus, select:focus, button:focus { outline: 3px solid var(--focus); border-color: var(--primary); }
+    .btn-eliminar { background: #b02a37; color: #ffffff; }
+    .btn-eliminar:hover { background: #8e1f2b; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .actions { display: flex; gap: 8px; }
+    table { width: 100%; border-collapse: collapse; border-spacing: 0; background: var(--card); color: var(--text); }
+    th, td { border-bottom: 1px solid var(--table-border); padding: 10px 8px; text-align: left; }
+    thead th { background: var(--table-header); font-weight: 700; }
+    tfoot td { font-weight: 700; }
+    .muted { color: var(--placeholder); font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--badge-border); background: var(--badge-bg); color: var(--text); font-size: 12px; }
+    .badge-ok { background: var(--badge-ok-bg); border-color: var(--badge-ok-border); color: var(--badge-ok-text); }
+    .badge-info { background: var(--badge-info-bg); border-color: var(--badge-info-border); color: var(--badge-info-text); }
+    .badge-warning { background: var(--badge-warning-bg); border-color: var(--badge-warning-border); color: var(--badge-warning-text); }
+    .badge-danger { background: var(--badge-danger-bg); border-color: var(--badge-danger-border); color: var(--badge-danger-text); }
+    .totales { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .totales span { font-weight: 700; font-size: 16px; }
+    .danger { color: #b00020; }
+    .toolbar { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+    .group-row td { background: var(--table-header); font-weight: 700; }
+    .resumen-header td { background: var(--table-header); font-weight: 700; border-top: 3px solid var(--primary); }
+    .resumen-box { border: 2px solid var(--table-border); border-radius: 10px; padding: 8px; margin: 8px 0 16px; background: var(--badge-bg); }
+    .resumen-title { font-weight: 700; margin: 0 0 8px; }
+    .icon { display: inline-block; vertical-align: text-bottom; margin-right: 4px; }
+    .icon-washer svg { display: block; }
+    .section-subtitle { margin: 4px 0 10px; color: var(--placeholder); font-size: 13px; }
+    .striped tbody tr:nth-child(even) { background: var(--table-header); }
+    table.sticky thead th { position: sticky; top: 0; z-index: 1; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+    import { getDatabase, ref, set, get, onValue, remove } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAL7Bi8dmK0ueCqxxFFQoO7CgnSk_zbEjo",
+      authDomain: "manzanarez-lavadoras.firebaseapp.com",
+      projectId: "manzanarez-lavadoras",
+      storageBucket: "manzanarez-lavadoras.firebasestorage.app",
+      messagingSenderId: "615777121793",
+      appId: "1:615777121793:web:99449cde4003bc46feb200",
+      measurementId: "G-F1334TM6PJ",
+      databaseURL: "https://manzanarez-lavadoras-default-rtdb.firebaseapp.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Exportar funciones a window para usarlas en el script principal
+    window.firebaseDB = { db, ref, set, get, onValue, remove };
+  </script>
+</head>
+<body>
+  <h1>Control de Rentas de Lavadoras</h1>
+  <div class="brand" style="position:fixed; top:12px; right:12px; display:flex; align-items:center; gap:10px; padding:8px 16px; border:1px solid var(--border); background: var(--card); color: var(--text); border-radius:12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1)">
+    <div style="color: var(--primary); display: flex; align-items: center;">
+      <svg viewBox="0 0 100 100" width="40" height="40" fill="none" stroke="currentColor" stroke-width="4">
+        <!-- Manzana -->
+        <path d="M50 20 C60 10, 85 15, 85 45 C85 75, 55 90, 50 90 C45 90, 15 75, 15 45 C15 15, 40 10, 50 20 Z" />
+        <path d="M50 20 C52 10, 58 5, 65 5" stroke-linecap="round" />
+        <!-- Lavadora compacta dentro -->
+        <rect x="35" y="40" width="30" height="35" rx="3" stroke-width="3" />
+        <circle cx="50" cy="58" r="8" stroke-width="2" />
+        <!-- Gota -->
+        <path d="M50 54 C53 54, 55 57, 50 62 C45 57, 47 54, 50 54 Z" fill="currentColor" stroke="none" />
+      </svg>
+    </div>
+    <div style="display: flex; flex-direction: column; line-height: 1;">
+       <span style="font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: var(--text);">MANZANAREZ</span>
+       <span style="font-size: 12px; font-weight: 600; letter-spacing: 2px; color: var(--text); margin-top: 2px;">LAVADORAS</span>
+     </div>
+  </div>
+  <div class="actions" style="justify-content:space-between; margin-bottom:8px; align-items: center;">
+    <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+      <label style="margin: 0; font-weight: 600; min-width: 150px;">👤 Persona activa:</label>
+      <select id="personaActiva" style="flex: 1; max-width: 300px;">
+        <option value="">-- Selecciona una persona --</option>
+      </select>
+      <button type="button" id="btnNuevaPersona" style="width: auto; padding: 10px 16px;">+ Nueva persona</button>
+      <button type="button" id="btnEliminarPersona" class="btn-eliminar" style="width: auto; padding: 10px 16px;">Eliminar persona</button>
+      <span id="statusSync" style="font-size: 12px; color: var(--placeholder); min-width: 120px; text-align: right;">⏳ Conectando...</span>
+    </div>
+    <button type="button" id="toggleTheme" style="width:auto">Modo oscuro</button>
+  </div>
+  
+  <div id="alertaPersona" style="background: var(--badge-warning-bg); border: 1px solid var(--badge-warning-border); border-radius: 8px; padding: 12px; margin-bottom: 12px; color: var(--badge-warning-text); display: none;">
+    ⚠️ <span id="textoAlerta"></span>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <form id="registroForm">
+        <div class="row-3">
+          <div>
+            <label>Número de lavadora</label>
+            <input id="lavadora" type="text" required placeholder="Ej. 01">
+          </div>
+          <div>
+            <label>Día</label>
+            <input id="fecha" type="date" required>
+          </div>
+          <div>
+            <label>Precio</label>
+            <input id="precio" type="number" step="0.01" min="0" required placeholder="0.00">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Lugar</label>
+            <input id="lugar" type="text" required placeholder="Colonia / Dirección">
+          </div>
+          <div>
+            <label>Persona</label>
+            <input id="persona" type="text" required placeholder="Nombre completo">
+          </div>
+        </div>
+        <div>
+          <label>Número celular</label>
+          <input id="celular" type="tel" inputmode="numeric" pattern="[0-9\s+()-]*" required placeholder="Ej. 55 1234 5678">
+        </div>
+        <div class="actions" style="margin-top:12px">
+          <button type="submit">Agregar registro</button>
+          <button type="button" id="limpiarForm">Limpiar</button>
+        </div>
+        <p class="muted" style="margin-top:8px">Los datos se guardan en este equipo.</p>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <label>Filtrar por número de lavadora</label>
+          <input id="filtroLavadora" type="text" placeholder="Ej. 01">
+        </div>
+        <div class="actions">
+          <button type="button" id="limpiarFiltro">Limpiar filtro</button>
+          <input type="month" id="mesCorte" style="width:auto">
+          <button type="button" id="exportarXlsx">Exportar .xlsx</button>
+        </div>
+      </div>
+      <div class="totales" style="margin-top:12px">
+        <span>Total global: $ <span id="totalGlobal">0.00</span></span>
+        <span class="badge">Registros: <span id="conteoGlobal">0</span></span>
+      </div>
+      <div style="margin-top:12px">
+        <div class="row">
+          <div>
+            <label>Lavadora a reemplazar</label>
+            <input id="reemplazarOrigen" type="text" placeholder="Ej. 01">
+          </div>
+          <div>
+            <label>Nueva lavadora</label>
+            <input id="reemplazarDestino" type="text" placeholder="Ej. 02">
+          </div>
+        </div>
+        <div class="actions" style="margin-top:8px">
+          <button type="button" id="btnReemplazarGlobal">Reemplazar</button>
+        </div>
+      </div>
+      <div style="margin-top:12px; border-top: 1px solid var(--border); padding-top: 12px;">
+        <label>Eliminar lavadora por completo</label>
+        <div class="toolbar" style="grid-template-columns: 1fr auto;">
+          <input id="eliminarLavadoraNum" type="text" placeholder="Número de lavadora (Ej. 01)">
+          <button type="button" id="btnEliminarLavadora" class="btn-eliminar" style="width: auto; padding: 10px 20px;">Eliminar Todo</button>
+        </div>
+        <p class="muted" style="margin-top:4px">⚠️ Esto borrará todos los registros, estados y alertas de esa lavadora.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <details>
+      <summary style="font-size:16px; font-weight:700">
+        💰 Totales — Semana: <strong id="totalSemana">$ 0.00</strong> — Global: <strong id="totalGlobalResumen">$ 0.00</strong>
+      </summary>
+      <p class="section-subtitle">Total por lavadora, semana actual y global.</p>
+      <div style="overflow:auto; margin-top:8px">
+        <table class="striped sticky">
+          <thead>
+            <tr>
+              <th>Lavadora</th>
+              <th>Total generado</th>
+            </tr>
+          </thead>
+          <tbody id="porLavadoraBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+ 
+  <section class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 10px; font-size:18px">📅 Calendario semanal</h2>
+    <p class="section-subtitle">Próximo pago por día de la semana (lavadora — persona).</p>
+    <div style="overflow:auto">
+      <table class="striped sticky">
+        <thead>
+          <tr>
+            <th>Día</th>
+            <th>Lavadoras (persona)</th>
+          </tr>
+        </thead>
+        <tbody id="calendarioBody"></tbody>
+      </table>
+    </div>
+  </section>
+ 
+  <section class="card" style="margin-top:16px; border: 2px solid var(--badge-danger-border); display: none;" id="seccionServicios">
+    <h2 style="margin:0 0 10px; font-size:18px; color: var(--badge-danger-text)">🛠️ Servicios Urgentes (6+ Meses)</h2>
+    <p class="section-subtitle">Lavadoras que requieren mantenimiento por tiempo de uso acumulado.</p>
+    <div style="overflow:auto">
+      <table class="striped sticky">
+        <thead>
+          <tr>
+            <th>Lavadora</th>
+            <th>Tiempo en renta</th>
+            <th>Inicio renta</th>
+            <th>Persona</th>
+            <th>Lugar</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="serviciosBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 10px; font-size:18px">⏰ Avisos de pagos</h2>
+    <p class="section-subtitle">Pagos semanales pendientes ordenados por fecha. Registra pagos o marca entregada.</p>
+    <div style="overflow:auto">
+      <table class="striped sticky">
+        <thead>
+          <tr>
+            <th>Lavadora</th>
+            <th>Último pago</th>
+            <th>Próximo pago</th>
+            <th>Estado</th>
+            <th>Persona</th>
+            <th>Celular</th>
+            <th>Lugar</th>
+            <th>Precio</th>
+            <th>Pago pendiente</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="avisosBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 10px; font-size:18px">🗂️ Registros</h2>
+    <p class="section-subtitle">Historial por lavadora. Abre la viñeta para ver o editar registros.</p>
+    <div style="overflow:auto">
+      <ul id="registrosList" style="margin:0; padding-left:18px"></ul>
+      <div style="margin-top:8px">
+        <span>Suma de precios mostrados: </span><strong id="sumaFiltrada">$ 0.00</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 10px; font-size:18px">📊 Resumen por lavadora</h2>
+    <p class="section-subtitle">Resumen compacto por lavadora. Abre la viñeta para detalles y totales.</p>
+    <div style="overflow:auto">
+      <ul id="resumenList" style="margin:0; padding-left:18px"></ul>
+    </div>
+  </section>
+
+  
+
+  <script>
+    const PERSONAS_KEY = 'personas';
+    const THEME_KEY = 'theme';
+    const PERSONA_GUARDADA_KEY = 'personaActualGuardada';
+    let personaActual = null;
+    let datos = [];
+    let filtroLavadora = '';
+    let estados = {};
+    let serviciosRealizados = {};
+    
+    // Funciones para obtener las claves de almacenamiento por persona
+    function getStorageKey(key) {
+      return personaActual ? `persona_${personaActual}_${key}` : null;
+    }
+    
+    function getRentasKey() {
+      return getStorageKey('rentas');
+    }
+    
+    function getEstadosKey() {
+      return getStorageKey('estados');
+    }
+    
+    function getServiciosKey() {
+      return getStorageKey('servicios');
+    }
+
+    const el = id => document.getElementById(id);
+    const fmt = n => Number(n || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2 });
+    const toISODate = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    const parseDate = s => new Date(s + 'T00:00:00');
+    const addDays = (d, n) => new Date(d.getTime() + n*86400000);
+    const diffMonths = (d1, d2) => {
+      let months = (d2.getFullYear() - d1.getFullYear()) * 12;
+      months -= d1.getMonth();
+      months += d2.getMonth();
+      return months <= 0 ? 0 : months;
+    };
+    const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+    const diaSemana = s => dias[parseDate(s).getDay()];
+    const iconWasher = () => `
+      <span class="icon icon-washer" aria-hidden="true" style="color: var(--primary)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <circle cx="12" cy="13" r="5"></circle>
+          <path d="M12 11 C13 11, 14 12, 12 15 C10 12, 11 11, 12 11 Z" fill="currentColor" stroke="none" />
+        </svg>
+      </span>`;
+    
+    // Gestión de personas
+    function obtenerPersonas() {
+      try {
+        // Primero intentar de Firebase
+        if (window.firebaseDB) {
+          // Esta es una lectura asíncrona, usar localStorage como fallback es más seguro
+        }
+        const raw = localStorage.getItem(PERSONAS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+    
+    function guardarPersonas(personas) {
+      try {
+        localStorage.setItem(PERSONAS_KEY, JSON.stringify(personas));
+        
+        // Guardar en Firebase de forma asíncrona
+        if (window.firebaseDB) {
+          const personasRef = window.firebaseDB.ref(window.firebaseDB.db, 'personas_lista');
+          const personasMap = {};
+          personas.forEach((p, idx) => {
+            personasMap[idx] = p;
+          });
+          window.firebaseDB.set(personasRef, personasMap).catch(err => console.log('Error guardando personas:', err));
+        }
+      } catch {}
+    }
+    
+    function crearNuevaPersona(nombre) {
+      if (!nombre || nombre.trim() === '') return false;
+      const personas = obtenerPersonas();
+      if (personas.some(p => p.nombre.toLowerCase() === nombre.toLowerCase())) {
+        alert('Esta persona ya existe');
+        return false;
+      }
+      personas.push({ nombre: nombre.trim(), fecha_creacion: new Date().toISOString() });
+      guardarPersonas(personas);
+      return true;
+    }
+    
+    function eliminarPersona(nombre) {
+      if (!nombre) return;
+      const confirm_msg = window.confirm(`¿Estás seguro que deseas eliminar a ${nombre}?\n\nSe eliminarán TODOS sus datos, registros, estados y alertas.\n\nEsta acción NO se puede deshacer.`);
+      if (!confirm_msg) return;
+      
+      const personas = obtenerPersonas();
+      const idx = personas.findIndex(p => p.nombre === nombre);
+      if (idx >= 0) {
+        personas.splice(idx, 1);
+        guardarPersonas(personas);
+        
+        // Limpiar datos de localStorage
+        localStorage.removeItem(getRentasKey());
+        localStorage.removeItem(getEstadosKey());
+        localStorage.removeItem(getServiciosKey());
+        
+        if (personaActual === nombre) {
+          personaActual = null;
+        }
+        actualizarSelectorPersonas();
+        render();
+      }
+    }
+    
+    function cambiarPersona(nombre) {
+      if (nombre === '') {
+        personaActual = null;
+        datos = [];
+        estados = {};
+        serviciosRealizados = {};
+        mostrarAlertaPersona('Selecciona una persona para trabajar');
+        localStorage.removeItem(PERSONA_GUARDADA_KEY);
+      } else {
+        personaActual = nombre;
+        localStorage.setItem(PERSONA_GUARDADA_KEY, nombre);
+        cargar();
+        cargarEstados();
+        mostrarAlertaPersona('');
+      }
+      render();
+    }
+    
+    function actualizarSelectorPersonas() {
+      const personas = obtenerPersonas();
+      const select = el('personaActiva');
+      const currentValue = select.value;
+      select.innerHTML = '<option value="">-- Selecciona una persona --</option>';
+      personas.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.nombre;
+        opt.textContent = p.nombre;
+        select.appendChild(opt);
+      });
+      select.value = currentValue;
+    }
+    
+    function mostrarAlertaPersona(mensaje) {
+      const alerta = el('alertaPersona');
+      const texto = el('textoAlerta');
+      if (mensaje) {
+        texto.textContent = mensaje;
+        alerta.style.display = 'block';
+      } else {
+        alerta.style.display = 'none';
+      }
+    }
+    
+    function cargarEstados() {
+      try {
+        // Cargar de Firebase si está disponible
+        if (window.firebaseDB && personaActual) {
+          const estadosRef = window.firebaseDB.ref(window.firebaseDB.db, `personas/${personaActual}/estados`);
+          window.firebaseDB.get(estadosRef).then(snapshot => {
+            if (snapshot.exists()) {
+              estados = snapshot.val() || {};
+            } else {
+              const raw = localStorage.getItem(getEstadosKey());
+              estados = raw ? JSON.parse(raw) : {};
+            }
+          }).catch(err => {
+            console.log('Error cargando estados de Firebase:', err);
+            const raw = localStorage.getItem(getEstadosKey());
+            estados = raw ? JSON.parse(raw) : {};
+          });
+
+          const serviciosRef = window.firebaseDB.ref(window.firebaseDB.db, `personas/${personaActual}/servicios`);
+          window.firebaseDB.get(serviciosRef).then(snapshot => {
+            if (snapshot.exists()) {
+              serviciosRealizados = snapshot.val() || {};
+            } else {
+              const rawServ = localStorage.getItem(getServiciosKey());
+              serviciosRealizados = rawServ ? JSON.parse(rawServ) : {};
+            }
+          }).catch(err => {
+            console.log('Error cargando servicios de Firebase:', err);
+            const rawServ = localStorage.getItem(getServiciosKey());
+            serviciosRealizados = rawServ ? JSON.parse(rawServ) : {};
+          });
+        } else {
+          const raw = localStorage.getItem(getEstadosKey());
+          estados = raw ? JSON.parse(raw) : {};
+          const rawServ = localStorage.getItem(getServiciosKey());
+          serviciosRealizados = rawServ ? JSON.parse(rawServ) : {};
+        }
+      } catch { 
+        estados = {}; 
+        serviciosRealizados = {};
+      }
+    }
+    
+    function guardarEstados() {
+      try { 
+        // Guardar en localStorage
+        localStorage.setItem(getEstadosKey(), JSON.stringify(estados)); 
+        localStorage.setItem(getServiciosKey(), JSON.stringify(serviciosRealizados));
+        
+        // Guardar en Firebase de forma asíncrona
+        if (window.firebaseDB && personaActual) {
+          const estadosRef = window.firebaseDB.ref(window.firebaseDB.db, `personas/${personaActual}/estados`);
+          window.firebaseDB.set(estadosRef, estados).catch(err => console.log('Error guardando estados:', err));
+          
+          const serviciosRef = window.firebaseDB.ref(window.firebaseDB.db, `personas/${personaActual}/servicios`);
+          window.firebaseDB.set(serviciosRef, serviciosRealizados).catch(err => console.log('Error guardando servicios:', err));
+        }
+      } catch {}
+    }
+    
+    function applyTheme(theme) {
+      const dark = theme === 'dark';
+      document.documentElement.classList.toggle('theme-dark', dark);
+      const btn = el('toggleTheme');
+      if (btn) btn.textContent = dark ? 'Modo claro' : 'Modo oscuro';
+      localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+    }
+    
+    
+    function estadoLavadora(l) { return estados[l] && estados[l].terminada ? estados[l] : null; }
+    
+    function reabrirLavadora(l) {
+      if (estados[l] && estados[l].terminada) {
+        delete estados[l];
+        guardarEstados();
+      }
+    }
+    
+    function seriesPorLavadora(arr) {
+      const ordenados = arr.slice().sort((a,b) => a.fecha.localeCompare(b.fecha));
+      const series = [];
+      let actual = null;
+      for (const r of ordenados) {
+        if (!actual || r.persona !== actual.persona) {
+          actual = { persona: r.persona, inicio: r.fecha, registros: [], suma: 0 };
+          series.push(actual);
+        }
+        actual.registros.push(r);
+        actual.suma += r.precio || 0;
+      }
+      return series;
+    }
+    
+    async function cargar() {
+      if (!personaActual) {
+        datos = [];
+        return;
+      }
+      try {
+        // Intentar cargar de Firebase primero
+        const rentasRef = window.firebaseDB.ref(window.firebaseDB.db, `personas/${personaActual}/rentas`);
+        const snapshot = await window.firebaseDB.get(rentasRef);
+        if (snapshot.exists()) {
+          datos = Object.values(snapshot.val()) || [];
+        } else {
+          // Si no existe en Firebase, cargar del localStorage
+          const raw = localStorage.getItem(getRentasKey());
+          datos = raw ? JSON.parse(raw) : [];
+        }
+      } catch (e) { 
+        console.log('Error cargando de Firebase, usando localStorage:', e);
+        try {
+          const raw = localStorage.getItem(getRentasKey());
+          datos = raw ? JSON.parse(raw) : [];
+        } catch {
+          datos = [];
+        }
+      }
+    }
+
+    function guardar() {
+      if (!personaActual) return;
+      try { 
+        // Guardar en localStorage
+        localStorage.setItem(getRentasKey(), JSON.stringify(datos));
+        
+        // Guardar en Firebase de forma asíncrona
+        if (window.firebaseDB) {
+          const rentasRef = window.firebaseDB.ref(window.firebaseDB.db, `personas/${personaActual}/rentas`);
+          const datosMap = {};
+          datos.forEach((d, idx) => {
+            datosMap[idx] = d;
+          });
+          window.firebaseDB.set(rentasRef, datosMap).catch(err => console.log('Error guardando en Firebase:', err));
+        }
+      } catch {}
+    }
+
+    function agregarRegistro(e) {
+      e.preventDefault();
+      if (!personaActual) {
+        alert('Selecciona una persona primero');
+        return;
+      }
+      const lavadora = el('lavadora').value.trim();
+      const fecha = el('fecha').value;
+      const lugar = el('lugar').value.trim();
+      const persona = el('persona').value.trim();
+      const celular = el('celular').value.trim();
+      const precio = parseFloat(el('precio').value);
+      if (!lavadora || !fecha || !lugar || !persona || !celular || isNaN(precio) || precio < 0) return;
+      const registro = { id: Date.now(), lavadora, fecha, lugar, persona, celular, precio };
+      datos.push(registro);
+      reabrirLavadora(lavadora);
+      guardar();
+      render();
+      el('registroForm').reset();
+      el('lavadora').focus();
+    }
+
+    function eliminar(id) {
+      datos = datos.filter(r => r.id !== id);
+      guardar();
+      render();
+    }
+
+    function render() {
+      if (!personaActual) {
+        // Limpiar todo si no hay persona seleccionada
+        el('registrosList').innerHTML = '<p style="color: var(--placeholder);">Selecciona una persona para ver los registros</p>';
+        el('sumaFiltrada').textContent = '$ 0.00';
+        el('conteoGlobal').textContent = '0';
+        el('totalGlobal').textContent = '0.00';
+        el('totalGlobalResumen').textContent = '$ 0.00';
+        el('totalSemana').textContent = '$ 0.00';
+        el('porLavadoraBody').innerHTML = '<tr><td colspan="2">Selecciona una persona</td></tr>';
+        el('calendarioBody').innerHTML = '<tr><td colspan="2">Selecciona una persona</td></tr>';
+        el('avisosBody').innerHTML = '<tr><td colspan="10">Selecciona una persona</td></tr>';
+        el('seccionServicios').style.display = 'none';
+        el('resumenList').innerHTML = '<p style="color: var(--placeholder);">Selecciona una persona</p>';
+        return;
+      }
+      
+      const filtrados = filtroLavadora ? datos.filter(r => r.lavadora.toLowerCase().includes(filtroLavadora.toLowerCase())) : datos.slice();
+      const list = el('registrosList');
+      list.innerHTML = '';
+      let suma = 0;
+      const grupos = {};
+      for (const r of filtrados) {
+        if (!grupos[r.lavadora]) grupos[r.lavadora] = [];
+        grupos[r.lavadora].push(r);
+      }
+      const lavadorasOrdenadas = Object.keys(grupos).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+      for (const lav of lavadorasOrdenadas) {
+        const regs = grupos[lav].sort((a,b) => a.fecha.localeCompare(b.fecha));
+        const groupSum = regs.reduce((acc, x) => acc + (x.precio || 0), 0);
+        const li = document.createElement('li');
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = `Lavadora ${lav} — Registros: ${regs.length} — Suma: ${fmt(groupSum)}`;
+        details.appendChild(summary);
+        const inner = document.createElement('div');
+        const tbl = document.createElement('table');
+        tbl.className = 'striped sticky';
+        tbl.innerHTML = `
+          <thead>
+            <tr>
+              <th>Día</th>
+              <th>Lugar</th>
+              <th>Persona</th>
+              <th>Celular</th>
+              <th>Precio</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>`;
+        const tBody = tbl.querySelector('tbody');
+        for (const r of regs) {
+          const precioFmt = fmt(r.precio);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${r.fecha} (${diaSemana(r.fecha)})</td>
+            <td>${r.lugar}</td>
+            <td>${r.persona}</td>
+            <td>${r.celular}</td>
+            <td>${precioFmt}</td>
+            <td>
+              <button type="button" data-id="${r.id}" class="btn-editar">Editar</button>
+              <button type="button" data-id="${r.id}" class="btn-eliminar">Eliminar</button>
+            </td>`;
+          tBody.appendChild(tr);
+          suma += r.precio;
+        }
+        inner.appendChild(tbl);
+        details.appendChild(inner);
+        li.appendChild(details);
+        list.appendChild(li);
+      }
+      el('sumaFiltrada').textContent = fmt(suma);
+      el('conteoGlobal').textContent = String(datos.length);
+      el('totalGlobal').textContent = (datos.reduce((acc, r) => acc + (r.precio || 0), 0)).toFixed(2);
+      const globalSum = datos.reduce((acc, r) => acc + (r.precio || 0), 0);
+      const totalGlobalResumenEl = el('totalGlobalResumen');
+      if (totalGlobalResumenEl) totalGlobalResumenEl.textContent = fmt(globalSum);
+      const totalSemanaEl = el('totalSemana');
+      if (totalSemanaEl) {
+        let totalSemana = 0;
+        const porLav = {};
+        for (const r of datos) {
+          if (!porLav[r.lavadora]) porLav[r.lavadora] = [];
+          porLav[r.lavadora].push(r);
+        }
+        Object.keys(porLav).forEach(k => {
+          if (estadoLavadora(k)) return;
+          const arr = porLav[k].sort((a,b) => a.fecha.localeCompare(b.fecha));
+          if (arr.length > 0) {
+            totalSemana += arr[arr.length - 1].precio || 0;
+          }
+        });
+        totalSemanaEl.textContent = fmt(totalSemana);
+      }
+      const porLavadoraBody = el('porLavadoraBody');
+      if (porLavadoraBody) {
+        porLavadoraBody.innerHTML = '';
+        const totalesPorLavadora = {};
+        for (const r of datos) {
+          if (!totalesPorLavadora[r.lavadora]) totalesPorLavadora[r.lavadora] = 0;
+          totalesPorLavadora[r.lavadora] += r.precio || 0;
+        }
+        const keysLav = Object.keys(totalesPorLavadora).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+        for (const k of keysLav) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${k}</td>
+            <td>${fmt(totalesPorLavadora[k])}</td>`;
+          porLavadoraBody.appendChild(tr);
+        }
+        if (keysLav.length === 0) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td colspan="2">Sin registros</td>`;
+          porLavadoraBody.appendChild(tr);
+        }
+      }
+      const calendarioBody = el('calendarioBody');
+      if (calendarioBody) {
+        calendarioBody.innerHTML = '';
+        const map = { lunes:[], martes:[], miércoles:[], jueves:[], viernes:[], sábado:[], domingo:[] };
+        const porLav2 = {};
+        for (const r of datos) {
+          if (!porLav2[r.lavadora]) porLav2[r.lavadora] = [];
+          porLav2[r.lavadora].push(r);
+        }
+        Object.keys(porLav2).forEach(k => {
+          if (estadoLavadora(k)) return;
+          const arr = porLav2[k].sort((a,b) => a.fecha.localeCompare(b.fecha));
+          const series = seriesPorLavadora(arr);
+          if (!series.length) return;
+          const s = series[series.length - 1];
+          const inicio = parseDate(s.inicio);
+          const n = s.registros.length;
+          const ultimo = s.registros[s.registros.length - 1];
+          const proximo = addDays(inicio, 7 * n);
+          const nombreDia = diaSemana(toISODate(proximo));
+          const texto = `${k} — ${ultimo.persona}`;
+          if (map[nombreDia]) map[nombreDia].push(texto);
+        });
+        const orden = ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+        for (const d of orden) {
+          const tr = document.createElement('tr');
+          const titulo = d.charAt(0).toUpperCase() + d.slice(1);
+          const lista = (map[d] && map[d].length) ? map[d].join('<br>') : '—';
+          tr.innerHTML = `<td>${titulo}</td><td>${lista}</td>`;
+          calendarioBody.appendChild(tr);
+        }
+      }
+      const resumen = {};
+      for (const r of datos) {
+        if (!resumen[r.lavadora]) resumen[r.lavadora] = { suma: 0, registros: 0 };
+        resumen[r.lavadora].suma += r.precio || 0;
+        resumen[r.lavadora].registros += 1;
+      }
+      const resumenList = el('resumenList');
+      resumenList.innerHTML = '';
+      const group = {};
+      for (const r of datos) {
+        if (!group[r.lavadora]) group[r.lavadora] = [];
+        group[r.lavadora].push(r);
+      }
+      const keys = Object.keys(group).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+      for (const k of keys) {
+        const st = estadoLavadora(k);
+        const series = seriesPorLavadora(group[k]);
+        const serieActual = series.length ? series[series.length - 1] : { registros: [], suma: 0 };
+        const stats = { registros: serieActual.registros.length, suma: serieActual.suma };
+        const li = document.createElement('li');
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.innerHTML = `${iconWasher()} Lavadora ${k} — 📅 Semanas: ${stats.registros} — 💵 Suma: ${fmt(stats.suma)} — ${st ? '<span class="badge badge-danger">Entregada</span>' : '<span class="badge badge-info">Activa</span>'}`;
+        details.appendChild(summary);
+        let personaActiva = serieActual.persona ? serieActual.persona : '—';
+        let estadoTexto = st ? 'Entregada' : 'Activa';
+        let inner = `<div class="resumen-box">
+          <div class="resumen-title">${iconWasher()} Lavadora ${k} — 👤 Persona activa: ${personaActiva} — 🏷️ Estado: ${estadoTexto}</div>
+          <table class="striped sticky" style="width:100%">
+            <thead>
+              <tr>
+                <th>Serie (Persona)</th>
+                <th>Día</th>
+                <th>Lugar</th>
+                <th>Persona</th>
+                <th>Celular</th>
+                <th>Estado</th>
+                <th>Precio</th>
+              </tr>
+            </thead>
+            <tbody>`;
+        for (const serie of series) {
+          const estadoEtiqueta = 'Pagada';
+          const estadoBadge = 'badge-ok';
+          for (const r of serie.registros) {
+            inner += `
+              <tr>
+                <td>${serie.persona} (inicio: ${serie.inicio})</td>
+                <td>${r.fecha} (${diaSemana(r.fecha)})</td>
+                <td>${r.lugar}</td>
+                <td>${r.persona}</td>
+                <td>${r.celular}</td>
+                <td><span class="badge ${estadoBadge}">${estadoEtiqueta}</span></td>
+                <td>${fmt(r.precio)}</td>
+              </tr>`;
+          }
+          inner += `
+              <tr>
+                <td colspan="5" style="text-align:right"><strong>Semanas rentadas</strong></td>
+                <td><strong>${serie.registros.length}</strong></td>
+                <td><strong>${fmt(serie.suma)}</strong></td>
+              </tr>`;
+        }
+        inner += `
+            </tbody>
+          </table></div>`;
+        const content = document.createElement('div');
+        content.innerHTML = inner;
+        details.appendChild(content);
+        li.appendChild(details);
+        resumenList.appendChild(li);
+      }
+      document.querySelectorAll('#registrosList .btn-eliminar').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = Number(b.getAttribute('data-id'));
+          const ok = window.confirm('¿Seguro que quieres eliminar este registro? Esta acción no se puede deshacer.');
+          if (ok) eliminar(id);
+        });
+      });
+      document.querySelectorAll('#registrosList .btn-editar').forEach(b => {
+        b.addEventListener('click', () => editarRegistro(Number(b.getAttribute('data-id'))));
+      });
+
+      const hoy = new Date();
+      hoy.setHours(0,0,0,0);
+      const avisosBody = el('avisosBody');
+      avisosBody.innerHTML = '';
+      const porLavadora = {};
+      for (const r of datos) {
+        if (!porLavadora[r.lavadora]) porLavadora[r.lavadora] = [];
+        porLavadora[r.lavadora].push(r);
+      }
+      const avisos = [];
+      Object.keys(porLavadora).forEach(k => {
+        if (estadoLavadora(k)) return;
+        const arr = porLavadora[k].sort((a,b) => a.fecha.localeCompare(b.fecha));
+        const series = seriesPorLavadora(arr);
+        const s = series[series.length - 1];
+        const inicio = parseDate(s.inicio);
+        const n = s.registros.length;
+        const ultimo = s.registros[s.registros.length - 1];
+        const proximo = addDays(inicio, 7 * n);
+        const vencido = proximo <= hoy;
+        if (vencido) {
+          const dias = Math.max(0, Math.floor((hoy - proximo) / 86400000));
+          avisos.push({
+            lavadora: k,
+            ultimo: ultimo.fecha,
+            proximo: toISODate(proximo),
+            estado: dias > 0 ? `Vencido ${dias} día(s)` : 'Vence hoy',
+            persona: ultimo.persona,
+            celular: ultimo.celular,
+            lugar: ultimo.lugar,
+            precio: ultimo.precio,
+            tipo: dias > 0 ? 'danger' : 'warning'
+          });
+        }
+      });
+      if (avisos.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="10">Sin avisos pendientes</td>`;
+        avisosBody.appendChild(tr);
+      } else {
+        for (const a of avisos.sort((x,y) => x.proximo.localeCompare(y.proximo))) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${a.lavadora}</td>
+            <td>${a.ultimo} (${diaSemana(a.ultimo)})</td>
+            <td>${a.proximo} (${diaSemana(a.proximo)})</td>
+            <td><span class="badge ${a.tipo === 'danger' ? 'badge-danger' : 'badge-warning'}">${a.estado}</span></td>
+            <td>${a.persona}</td>
+            <td>${a.celular}</td>
+            <td>${a.lugar}</td>
+            <td>${fmt(a.precio)}</td>
+            <td><input type="number" class="monto-pago" min="0" step="0.01" value="${a.precio}" style="width:120px"></td>
+            <td>
+              <div class="actions" style="gap:6px">
+                <button type="button" class="btn-pagar" data-lavadora="${a.lavadora}">Registrar pago</button>
+                <button type="button" class="btn-terminar" data-lavadora="${a.lavadora}" data-proximo="${a.proximo}">Renta entregada</button>
+                <input type="text" class="nuevo-numero" placeholder="Nueva lavadora" style="width:140px">
+                <button type="button" class="btn-reemplazar" data-lavadora="${a.lavadora}">Reemplazar</button>
+              </div>
+            </td>`;
+          avisosBody.appendChild(tr);
+        }
+        avisosBody.querySelectorAll('.btn-pagar').forEach(b => {
+          b.addEventListener('click', () => {
+            const tr = b.closest('tr');
+            const input = tr.querySelector('.monto-pago');
+            const monto = parseFloat(input.value);
+            pagarAviso(b.getAttribute('data-lavadora'), monto);
+          });
+        });
+        avisosBody.querySelectorAll('.btn-terminar').forEach(b => {
+          b.addEventListener('click', () => {
+            terminarLavadora(b.getAttribute('data-lavadora'), b.getAttribute('data-proximo'));
+          });
+        });
+        avisosBody.querySelectorAll('.btn-reemplazar').forEach(b => {
+          b.addEventListener('click', () => {
+            const tr = b.closest('tr');
+            const nuevo = tr.querySelector('.nuevo-numero').value.trim();
+            reemplazarLavadora(b.getAttribute('data-lavadora'), nuevo);
+          });
+        });
+      }
+
+      // --- SECCIÓN DE SERVICIOS (6 MESES) ---
+      const serviciosBody = el('serviciosBody');
+      const seccionServicios = el('seccionServicios');
+      serviciosBody.innerHTML = '';
+      const lavadorasConServicio = [];
+      const hoyObj = new Date();
+
+      Object.keys(porLavadora).forEach(k => {
+        if (estadoLavadora(k)) return;
+        const arr = porLavadora[k].sort((a,b) => a.fecha.localeCompare(b.fecha));
+        const series = seriesPorLavadora(arr);
+        if (series.length === 0) return;
+        
+        const s = series[series.length - 1];
+        // Fecha base: inicio de serie o última fecha de servicio
+        const fechaBaseStr = serviciosRealizados[k] || s.inicio;
+        const fechaBase = parseDate(fechaBaseStr);
+        const meses = diffMonths(fechaBase, hoyObj);
+
+        if (meses >= 6) {
+          lavadorasConServicio.push({
+            lavadora: k,
+            meses: meses,
+            inicio: s.inicio,
+            persona: s.persona,
+            lugar: s.registros[s.registros.length - 1].lugar
+          });
+        }
+      });
+
+      if (lavadorasConServicio.length > 0) {
+        seccionServicios.style.display = 'block';
+        lavadorasConServicio.forEach(s => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="font-weight:700">${s.lavadora}</td>
+            <td><span class="badge badge-danger">${s.meses} meses</span></td>
+            <td>${s.inicio}</td>
+            <td>${s.persona}</td>
+            <td>${s.lugar}</td>
+            <td>
+              <button type="button" class="btn-servicio" data-lavadora="${s.lavadora}" style="background: var(--primary)">Servicio Realizado</button>
+            </td>`;
+          serviciosBody.appendChild(tr);
+        });
+
+        serviciosBody.querySelectorAll('.btn-servicio').forEach(b => {
+          b.addEventListener('click', () => {
+            const lav = b.getAttribute('data-lavadora');
+            if (confirm(`¿Confirmas que se ha realizado el servicio técnico a la lavadora ${lav}?`)) {
+              serviciosRealizados[lav] = toISODate(new Date());
+              guardarEstados();
+              render();
+            }
+          });
+        });
+      } else {
+        seccionServicios.style.display = 'none';
+      }
+    }
+
+    function pagarAviso(lavadora, monto) {
+      if (isNaN(monto) || monto <= 0) return;
+      const arr = datos.filter(r => r.lavadora === lavadora).sort((a,b) => a.fecha.localeCompare(b.fecha));
+      if (arr.length === 0) return;
+      const series = seriesPorLavadora(arr);
+      const s = series[series.length - 1];
+      const inicio = parseDate(s.inicio);
+      const n = s.registros.length;
+      const proximo = addDays(inicio, 7 * n);
+      const ultimo = s.registros[s.registros.length - 1];
+      const nuevo = {
+        id: Date.now(),
+        lavadora,
+        fecha: toISODate(proximo),
+        lugar: ultimo.lugar,
+        persona: ultimo.persona,
+        celular: ultimo.celular,
+        precio: monto
+      };
+      datos.push(nuevo);
+      guardar();
+      render();
+    }
+    function terminarLavadora(lavadora, fechaTermino) {
+      estados[lavadora] = { terminada: true, fecha: fechaTermino };
+      guardarEstados();
+      render();
+    }
+    function reemplazarLavadora(lavadoraVieja, lavadoraNueva) {
+      if (!lavadoraNueva || lavadoraNueva === lavadoraVieja) return;
+      const arr = datos.filter(r => r.lavadora === lavadoraVieja).sort((a,b) => a.fecha.localeCompare(b.fecha));
+      if (arr.length === 0) return;
+      const series = seriesPorLavadora(arr);
+      const s = series[series.length - 1];
+      const ultimo = s.registros[s.registros.length - 1];
+      const hoy = new Date();
+      hoy.setHours(0,0,0,0);
+      const nuevo = {
+        id: Date.now(),
+        lavadora: lavadoraNueva,
+        fecha: toISODate(hoy),
+        lugar: ultimo.lugar,
+        persona: ultimo.persona,
+        celular: ultimo.celular,
+        precio: ultimo.precio
+      };
+      datos.push(nuevo);
+      estados[lavadoraVieja] = { terminada: true, fecha: toISODate(hoy) };
+      if (estados[lavadoraNueva]) delete estados[lavadoraNueva];
+      guardarEstados();
+      guardar();
+      render();
+    }
+    function eliminarLavadoraCompleta(num) {
+      if (!num) return;
+      const confirmacion = confirm(`¿Estás COMPLETAMENTE SEGURO de eliminar la lavadora ${num}?\n\nSe borrarán:\n- Todos sus registros históricos.\n- Su estado actual (Activa/Entregada).\n- Sus alertas de mantenimiento.\n\nEsta acción NO se puede deshacer.`);
+      
+      if (confirmacion) {
+        // Eliminar de registros
+        datos = datos.filter(r => r.lavadora !== num);
+        // Eliminar de estados
+        if (estados[num]) delete estados[num];
+        // Eliminar de servicios realizados
+        if (serviciosRealizados[num]) delete serviciosRealizados[num];
+        
+        guardar();
+        guardarEstados();
+        render();
+        el('eliminarLavadoraNum').value = '';
+        alert(`La lavadora ${num} ha sido eliminada por completo.`);
+      }
+    }
+    function editarRegistro(id) {
+      const btn = document.querySelector(`.btn-editar[data-id="${id}"]`);
+      if (!btn) return;
+      const tr = btn.closest('tr');
+      const r = datos.find(x => x.id === id);
+      if (!tr || !r) return;
+      tr.innerHTML = `
+        <td><input type="text" class="edit-lavadora" value="${r.lavadora}"></td>
+        <td><input type="date" class="edit-fecha" value="${r.fecha}"></td>
+        <td><input type="text" class="edit-lugar" value="${r.lugar}"></td>
+        <td><input type="text" class="edit-persona" value="${r.persona}"></td>
+        <td><input type="tel" class="edit-celular" value="${r.celular}"></td>
+        <td><input type="number" class="edit-precio" min="0" step="0.01" value="${r.precio}"></td>
+        <td>
+          <div class="actions" style="gap:6px">
+            <button type="button" class="btn-guardar" data-id="${id}">Guardar</button>
+            <button type="button" class="btn-cancelar" data-id="${id}">Cancelar</button>
+          </div>
+        </td>`;
+      tr.querySelector('.btn-guardar').addEventListener('click', () => guardarEdicion(id, tr));
+      tr.querySelector('.btn-cancelar').addEventListener('click', () => render());
+    }
+    function guardarEdicion(id, tr) {
+      const lavadora = tr.querySelector('.edit-lavadora').value.trim();
+      const fecha = tr.querySelector('.edit-fecha').value;
+      const lugar = tr.querySelector('.edit-lugar').value.trim();
+      const persona = tr.querySelector('.edit-persona').value.trim();
+      const celular = tr.querySelector('.edit-celular').value.trim();
+      const precio = parseFloat(tr.querySelector('.edit-precio').value);
+      if (!lavadora || !fecha || !lugar || !persona || !celular || isNaN(precio) || precio < 0) return;
+      const idx = datos.findIndex(x => x.id === id);
+      if (idx >= 0) {
+        datos[idx] = { id, lavadora, fecha, lugar, persona, celular, precio };
+        reabrirLavadora(lavadora);
+        guardar();
+        render();
+      }
+    }
+
+    function exportarXlsx() {
+      if (typeof XLSX === 'undefined') return;
+      const hoy = new Date(); hoy.setHours(0,0,0,0);
+      const mv = el('mesCorte') && el('mesCorte').value ? el('mesCorte').value : `${hoy.getFullYear()}-${String(hoy.getMonth()+1).padStart(2,'0')}`;
+      const parts = mv.split('-');
+      const selY = parseInt(parts[0], 10);
+      const selM = parseInt(parts[1], 10);
+      const mesInicio = new Date(selY, selM - 1, 1); mesInicio.setHours(0,0,0,0);
+      const mesFin = new Date(selY, selM, 0); mesFin.setHours(0,0,0,0);
+      const registrosMes = datos.filter(r => {
+        const d = parseDate(r.fecha);
+        return d >= mesInicio && d <= mesFin;
+      });
+      const registros = registrosMes.map(r => ({
+        Id: r.id,
+        Lavadora: r.lavadora,
+        Fecha: r.fecha,
+        Dia: diaSemana(r.fecha),
+        Lugar: r.lugar,
+        Persona: r.persona,
+        Celular: r.celular,
+        Precio: r.precio
+      }));
+      const estadosArr = Object.keys(estados).map(k => ({
+        Lavadora: k,
+        Estado: estados[k].terminada ? 'Entregada' : 'Activa',
+        Fecha: estados[k].fecha || ''
+      }));
+      const totales = {};
+      for (const r of registrosMes) {
+        if (!totales[r.lavadora]) totales[r.lavadora] = 0;
+        totales[r.lavadora] += r.precio || 0;
+      }
+      const totalesArr = Object.keys(totales).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })).map(k => ({
+        Lavadora: k,
+        Total: totales[k]
+      }));
+      const resumenMes = [{
+        MesInicio: toISODate(mesInicio),
+        MesFin: toISODate(mesFin),
+        TotalMes: registrosMes.reduce((acc, r) => acc + (r.precio || 0), 0),
+        TotalGlobal: datos.reduce((acc, r) => acc + (r.precio || 0), 0)
+      }];
+      const wb = XLSX.utils.book_new();
+      const shReg = XLSX.utils.json_to_sheet(registros);
+      const shEst = XLSX.utils.json_to_sheet(estadosArr);
+      const shTot = XLSX.utils.json_to_sheet(totalesArr);
+      const shRes = XLSX.utils.json_to_sheet(resumenMes);
+      XLSX.utils.book_append_sheet(wb, shReg, 'Registros');
+      XLSX.utils.book_append_sheet(wb, shEst, 'Estados');
+      XLSX.utils.book_append_sheet(wb, shTot, 'Totales');
+      XLSX.utils.book_append_sheet(wb, shRes, 'ResumenMes');
+      const porLavSeries = {};
+      for (const r of registrosMes) {
+        if (!porLavSeries[r.lavadora]) porLavSeries[r.lavadora] = [];
+        porLavSeries[r.lavadora].push(r);
+      }
+      const usedNames = new Set();
+      Object.keys(porLavSeries).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })).forEach(k => {
+        const arr = porLavSeries[k].sort((a,b) => a.fecha.localeCompare(b.fecha));
+        const series = seriesPorLavadora(arr);
+        for (const s of series) {
+          const rows = s.registros.map(r => ({
+            Lavadora: k,
+            SeriePersona: s.persona,
+            InicioSerie: s.inicio,
+            Fecha: r.fecha,
+            Dia: diaSemana(r.fecha),
+            Lugar: r.lugar,
+            Persona: r.persona,
+            Celular: r.celular,
+            Precio: r.precio
+          }));
+          let baseName = `L${k}-${s.persona}-${s.inicio}`.replace(/[\\/*?\[\]:]/g, '_');
+          if (baseName.length > 31) baseName = baseName.slice(0,31);
+          let name = baseName;
+          let idx = 1;
+          while (usedNames.has(name)) {
+            const suffix = `_${idx++}`;
+            name = baseName.slice(0, Math.max(1, 31 - suffix.length)) + suffix;
+          }
+          usedNames.add(name);
+          const shSerie = XLSX.utils.json_to_sheet(rows);
+          XLSX.utils.book_append_sheet(wb, shSerie, name);
+        }
+      });
+      const ym = `${selY}-${String(selM).padStart(2,'0')}`;
+      const nombre = `Rentas_Manzanarez_${ym}.xlsx`;
+      XLSX.writeFile(wb, nombre);
+    }
+    async function init() {
+      // Esperar a que Firebase esté disponible (máximo 3 segundos)
+      let intentos = 0;
+      while (!window.firebaseDB && intentos < 30) {
+        await new Promise(r => setTimeout(r, 100));
+        intentos++;
+      }
+      
+      // Actualizar estado de sincronización
+      if (window.firebaseDB) {
+        el('statusSync').textContent = '✅ Sincronizado';
+        el('statusSync').style.color = 'var(--badge-ok-text)';
+      } else {
+        el('statusSync').textContent = '⚠️ Sin conexión';
+        el('statusSync').style.color = 'var(--badge-warning-text)';
+      }
+      
+      actualizarSelectorPersonas();
+      
+      // Cargar la última persona seleccionada automáticamente
+      const personaGuardada = localStorage.getItem(PERSONA_GUARDADA_KEY);
+      const personas = obtenerPersonas();
+      
+      if (personaGuardada && personas.some(p => p.nombre === personaGuardada)) {
+        // Si la persona guardada existe, cargarla automáticamente
+        el('personaActiva').value = personaGuardada;
+        cambiarPersona(personaGuardada);
+      } else {
+        // Si no existe, cargar datos vacíos
+        await cargar();
+        await cargarEstados();
+        render();
+      }
+      
+      let storedTheme = localStorage.getItem(THEME_KEY);
+      if (!storedTheme) {
+        storedTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      applyTheme(storedTheme);
+      
+      // Event listeners
+      el('toggleTheme').addEventListener('click', () => {
+        const current = document.documentElement.classList.contains('theme-dark') ? 'dark' : 'light';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+      
+      // Gestión de personas
+      el('personaActiva').addEventListener('change', (e) => {
+        cambiarPersona(e.target.value);
+      });
+      
+      el('btnNuevaPersona').addEventListener('click', () => {
+        const nombre = prompt('Nombre de la nueva persona (ej: Gerardo, Juana):');
+        if (nombre && crearNuevaPersona(nombre)) {
+          actualizarSelectorPersonas();
+          cambiarPersona(nombre);
+        }
+      });
+      
+      el('btnEliminarPersona').addEventListener('click', () => {
+        const nombre = el('personaActiva').value;
+        if (nombre) {
+          eliminarPersona(nombre);
+        } else {
+          alert('Selecciona una persona para eliminar');
+        }
+      });
+      
+      el('registroForm').addEventListener('submit', agregarRegistro);
+      el('limpiarForm').addEventListener('click', () => { el('registroForm').reset(); el('lavadora').focus(); });
+      el('filtroLavadora').addEventListener('input', e => { filtroLavadora = e.target.value.trim(); render(); });
+      el('limpiarFiltro').addEventListener('click', () => { filtroLavadora = ''; el('filtroLavadora').value = ''; render(); });
+      const btnReemplazarGlobal = document.getElementById('btnReemplazarGlobal');
+      if (btnReemplazarGlobal) {
+        btnReemplazarGlobal.addEventListener('click', () => {
+          const origen = el('reemplazarOrigen').value.trim();
+          const destino = el('reemplazarDestino').value.trim();
+          reemplazarLavadora(origen, destino);
+        });
+      }
+      const btnExportar = document.getElementById('exportarXlsx');
+      if (btnExportar) btnExportar.addEventListener('click', exportarXlsx);
+      const btnEliminarL = document.getElementById('btnEliminarLavadora');
+      if (btnEliminarL) {
+        btnEliminarL.addEventListener('click', () => {
+          const num = el('eliminarLavadoraNum').value.trim();
+          eliminarLavadoraCompleta(num);
+        });
+      }
+      const inpMes = document.getElementById('mesCorte');
+      if (inpMes) {
+        const t = new Date(); t.setHours(0,0,0,0);
+        inpMes.value = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
